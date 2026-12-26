@@ -8,10 +8,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          if [ -f catalogo-vowtex-motor.html ] && [ ! -f index.html ]; then
-            git mv catalogo-vowtex-motor.html index.html
+          if [ -f catalogo-vowtex-motor.html ]; then
+            mv -f catalogo-vowtex-motor.html index.html
+            git add -A
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "Rename catalog to index.html"
+            git commit -m "Update index.html"
             git push
           fi
