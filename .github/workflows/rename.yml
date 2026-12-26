@@ -11,6 +11,7 @@ jobs:
           if [ -f catalogo-vowtex-motor.html ]; then
             mv -f catalogo-vowtex-motor.html index.html
             python3 -c "import re,base64,os; s=open('index.html').read(); m=re.findall(r'data:image/jpeg;base64,([A-Za-z0-9+/=]+)',s); os.makedirs('assets',exist_ok=True); open('assets/og-vowtex.jpg','wb').write(base64.b64decode(max(m,key=len))) if m else None"
+            if [ -f assets/image-f7dc145d.png ]; then python3 -m pip install -q pillow && python3 -c "from PIL import Image; Image.open('assets/image-f7dc145d.png').convert('RGB').save('assets/og-vowtex-inicio.jpg',quality=90)" && rm assets/image-f7dc145d.png; fi
             git add -A
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
