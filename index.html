@@ -92,6 +92,13 @@ main{padding:36px 0 8px}
 .wa svg{width:19px;height:19px;fill:#04140a;flex:none}
 .testride{display:flex;align-items:center;justify-content:center;gap:8px;background:transparent;border:1px solid var(--neon);color:var(--neon);text-decoration:none;font-weight:900;border-radius:12px;padding:12px;font-size:.98rem;text-align:center}
 .testride:hover{background:rgba(57,255,90,.08)}
+.contato-grupo{display:grid;gap:8px}
+.contato-rotulo{color:var(--mut);font-weight:800;font-size:.92rem}
+.contato-dupla{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wa-vendedor,.testride-vendedor{flex-direction:column;gap:2px;line-height:1.25;padding:11px 8px}
+.wa-nome{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.testride svg{width:17px;height:17px;fill:var(--neon);flex:none}
+.wa-vendedor small,.testride-vendedor small{font-size:.8rem;font-weight:700;opacity:.75;white-space:nowrap}
 section.info{padding:56px 0 20px;border-top:1px solid var(--line);margin-top:56px}
 .info h2{font-size:1.35rem;margin:0 0 22px;font-weight:900}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:28px}
@@ -398,8 +405,8 @@ body.modo-vendedor .toolbar{top:var(--sellerbar-h,0px)}
   <b style="color:var(--txt)">Vowtex Motor</b> · Riachão/MA · <a href="https://www.instagram.com/vowtexmotor/" target="_blank" rel="noopener">@vowtexmotor</a><br>
   <b style="color:var(--txt)">Endereço:</b> <a href="https://maps.app.goo.gl/6RSUDxhjipgbjVa29" target="_blank" rel="noopener">Rua 31 de Dezembro, Riachão/MA — abrir no Google Maps</a><br>
   <b style="color:var(--txt)">Funcionamento:</b> segunda a sábado, das 8h às 12h e das 14h às 18h.<br>
-  Preços e disponibilidade sujeitos a confirmação na loja. Autonomia varia conforme peso, terreno e modo de pilotagem.
-  <br><span class="demo">(demonstração: WhatsApp da loja e preços que faltam entram aqui)</span><br>
+  <b style="color:var(--txt)">WhatsApp:</b> <a href="https://wa.me/5599988354906?text=Ol%C3%A1%2C%20Luan!%20Vi%20o%20cat%C3%A1logo%20da%20Vowtex%20Motor%20e%20quero%20saber%20mais." target="_blank" rel="noopener">Luan · (99) 98835-4906</a> &nbsp;·&nbsp; <a href="https://wa.me/5599984676876?text=Ol%C3%A1%2C%20Fausto!%20Vi%20o%20cat%C3%A1logo%20da%20Vowtex%20Motor%20e%20quero%20saber%20mais." target="_blank" rel="noopener">Fausto · (99) 98467-6876</a><br>
+  Preços e disponibilidade sujeitos a confirmação na loja. Autonomia varia conforme peso, terreno e modo de pilotagem.<br>
   <a class="area-vendedor-link" href="#/vendedor">Área do vendedor</a>
  </div>
 </footer>
@@ -545,10 +552,12 @@ function precoHTML(m,comParcela){
  }
  return '<div class="consultar">'+(m.nota||"Consultar valor")+'</div>';
 }
-var WHATSAPP_LOJA=""; /* numero do dono com DDD, ex.: "5599999999999" — vazio enquanto a loja nao passa */
-function waLink(msg){
- if(WHATSAPP_LOJA)return "https://wa.me/"+WHATSAPP_LOJA+"?text="+encodeURIComponent(msg);
- return "https://www.instagram.com/vowtexmotor/";
+var VENDEDORES=[
+ {nome:"Luan",numero:"5599988354906",exibicao:"(99) 98835-4906"},
+ {nome:"Fausto",numero:"5599984676876",exibicao:"(99) 98467-6876"}
+];
+function waLink(vendedor,msg){
+ return "https://wa.me/"+vendedor.numero+"?text="+encodeURIComponent(msg);
 }
 function disponibilidadeDe(m){
  if(m.disponibilidade)return m.disponibilidade;
@@ -567,16 +576,26 @@ function estoqueHTML(m){
  return '<div class="estoque"><span class="ponto"></span>Disponibilidade a confirmar <span class="demo">(demonstração: o vendedor marca aqui se está disponível, zerado ou em breve reposição)</span></div>';
 }
 function waHTML(m){
- var preco=m.avista?" ("+brl0(m.avista)+" à vista)":"";
  var d=disponibilidadeDe(m);
- if(d==="zerado")
-  return '<a class="wa" href="'+waLink("Olá! Vi a "+m.nome+" no catálogo da Vowtex Motor"+preco+" e quero fazer um pedido dela. Como funciona?")+'" target="_blank" rel="noopener">'+WA_SVG+' Fazer pedido no WhatsApp</a>';
- if(d==="reposicao")
-  return '<a class="wa" href="'+waLink("Olá! Vi a "+m.nome+" no catálogo da Vowtex Motor"+preco+" e ela está em breve reposição. Quero reservar uma pra mim. Como funciona?")+'" target="_blank" rel="noopener">'+WA_SVG+' Quero reservar no WhatsApp</a>';
- return '<a class="wa" href="'+waLink("Olá! Vi a "+m.nome+" no catálogo da Vowtex Motor"+preco+" e tenho interesse. Ainda tem disponível?")+'" target="_blank" rel="noopener">'+WA_SVG+' Tenho interesse</a>';
+ var rotulo=d==="zerado"?"Fazer pedido — falar com o vendedor:"
+   :d==="reposicao"?"Quero reservar — falar com o vendedor:"
+   :"Tenho interesse — falar com o vendedor:";
+ var botoes=VENDEDORES.map(function(v){
+  var msg=d==="zerado"
+   ?"Olá, "+v.nome+"! Tenho interesse na "+m.nome+" que vi no catálogo da Vowtex Motor e quero fazer um pedido dela. Como funciona e quais são as condições de pagamento?"
+   :d==="reposicao"
+   ?"Olá, "+v.nome+"! Tenho interesse na "+m.nome+" que vi no catálogo da Vowtex Motor e ela está em breve reposição. Quero reservar uma pra mim. Como funciona e quais são as condições de pagamento?"
+   :"Olá, "+v.nome+"! Tenho interesse na "+m.nome+" que vi no catálogo da Vowtex Motor. Ainda tem disponível? Pode me passar as condições de pagamento?";
+  return '<a class="wa wa-vendedor" href="'+waLink(v,msg)+'" target="_blank" rel="noopener" aria-label="Tenho interesse na '+esc(m.nome)+' — falar com o vendedor '+esc(v.nome)+' no WhatsApp '+esc(v.exibicao)+'"><span class="wa-nome">'+WA_SVG+' '+esc(v.nome)+'</span><small>'+esc(v.exibicao)+'</small></a>';
+ }).join("");
+ return '<div class="contato-grupo"><span class="contato-rotulo">'+rotulo+'</span><div class="contato-dupla">'+botoes+'</div></div>';
 }
 function testRideHTML(m){
- return '<a class="testride" href="'+waLink("Olá! Quero fazer um test ride na "+m.nome+" aí na Vowtex Motor. Que dia posso ir?")+'" target="_blank" rel="noopener">Desejo fazer um test ride</a>';
+ var botoes=VENDEDORES.map(function(v){
+  var msg="Olá, "+v.nome+"! Quero fazer um test ride na "+m.nome+" aí na Vowtex Motor. Que dia posso ir?";
+  return '<a class="testride testride-vendedor" href="'+waLink(v,msg)+'" target="_blank" rel="noopener" aria-label="Agendar test ride na '+esc(m.nome)+' com o vendedor '+esc(v.nome)+' no WhatsApp '+esc(v.exibicao)+'"><span class="wa-nome">'+WA_SVG+' '+esc(v.nome)+'</span><small>'+esc(v.exibicao)+'</small></a>';
+ }).join("");
+ return '<div class="contato-grupo"><span class="contato-rotulo">Quer testar antes? Agendar test ride com:</span><div class="contato-dupla">'+botoes+'</div></div>';
 }
 function fotoPos(f){return f&&f[2]?' style="object-position:'+esc(f[2])+'"':"";}
 function card(m){
@@ -698,9 +717,7 @@ function perfilHTML(m){
   '<p class="descricao">'+esc(m.descricao)+'</p>'+
   '<div class="price">'+precoHTML(m,true)+'</div>'+
   estoqueHTML(m)+
-  '<div class="perfil-acoes">'+testRideHTML(m)+waHTML(m)+
-  (WHATSAPP_LOJA?'':'<span class="demo">(demonstração: os botões abrem o WhatsApp do dono com a mensagem pronta — falta o número)</span>')+
-  '</div></div>'+
+  '<div class="perfil-acoes">'+waHTML(m)+testRideHTML(m)+'</div></div>'+
  '</div>'+
  (specs?'<section class="perfil-sec"><h2>Especificações</h2><ul class="specs-full">'+specs+'</ul></section>':'')+
  (dest?'<section class="perfil-sec"><h2>Por que ela</h2><div class="destaques">'+dest+'</div></section>':'')+
@@ -810,9 +827,7 @@ function perfilEditarHTML(m){
    '<option value="reposicao"'+(disp==="reposicao"?' selected':'')+'>Em breve reposição</option>'+
    '<option value=""'+(disp===""?' selected':'')+'>A confirmar</option></select></label></div>'+
    '<div class="campo"><label>Quantidade na loja (opcional)<input name="quantidade" type="number" min="0" step="1" value="'+esc(m.estoque==null?"":m.estoque)+'" placeholder="Ex.: 3"></label><small>Aparece junto do “Disponível na loja”. Deixa vazio se não quiser mostrar.</small></div>'):'')+
-  '<div class="perfil-acoes">'+testRideHTML(m)+waHTML(m)+
-  (WHATSAPP_LOJA?'':'<span class="demo">(demonstração: os botões abrem o WhatsApp do dono com a mensagem pronta — falta o número)</span>')+
-  '</div></div>'+
+  '<div class="perfil-acoes">'+waHTML(m)+testRideHTML(m)+'</div></div>'+
  '</div>'+
  '<section class="perfil-sec"><div class="sec-topo"><h2>Especificações</h2><div class="sec-acoes">'+
  '<button class="btn-fantasma btn-mini" type="button" data-editar-campo="detalhes">✎ Potência e autonomia</button>'+
@@ -1018,11 +1033,7 @@ function atualizarSellerBar(){
    if(location.hash==="#/vendedor")renderVendedor();else location.hash="#/vendedor";
   });
  });
- document.getElementById("seller-sair").addEventListener("click",function(){
-  vendedorLogado=false;chaveAtualTexto="";statusPainel="";statusModelo="";vendoComoCliente=false;
-  atualizarSellerBar();aplicar();
-  if(location.hash)location.hash="";
- });
+ document.getElementById("seller-sair").addEventListener("click",sairVendedor);
  document.documentElement.style.setProperty("--sellerbar-h",bar.offsetHeight+"px");
 }
 function abrirPerfil(m,manterScroll){
@@ -1076,6 +1087,30 @@ var statusModelo="";
 var vendoComoCliente=false;
 var editandoCampo=null;
 var modeloAbertoId="";
+var CHAVE_SALVA_STORAGE="vowtex-motor-chave-vendedor";
+function salvarChaveNoNavegador(chave){
+ try{localStorage.setItem(CHAVE_SALVA_STORAGE,chave);}catch(e){}
+}
+function esquecerChaveSalva(){
+ try{localStorage.removeItem(CHAVE_SALVA_STORAGE);}catch(e){}
+}
+function sairVendedor(){
+ vendedorLogado=false;chaveAtualTexto="";statusPainel="";statusModelo="";vendoComoCliente=false;
+ esquecerChaveSalva();
+ atualizarSellerBar();aplicar();
+ if(location.hash)location.hash="";
+}
+function restaurarChaveSalva(){
+ return Promise.resolve().then(function(){
+  var salva="";
+  try{salva=String(localStorage.getItem(CHAVE_SALVA_STORAGE)||"").trim().toUpperCase();}catch(e){return null;}
+  if(!salva)return null;
+  return hashChave(salva).then(function(hash){
+   if(hash===CHAVE_VENDEDOR_HASH){chaveAtualTexto=salva;vendedorLogado=true;}
+   else esquecerChaveSalva();
+  });
+ }).catch(function(){});
+}
 function modeloEditando(){
  return MODELOS.filter(function(m){return m.id===modeloEditandoId;})[0]||MODELOS[0];
 }
@@ -1126,7 +1161,8 @@ function vendedorHTML(){
   return '<div class="vendedor-login"><span class="vendedor-kicker">Vowtex Motor</span><h1>Área do vendedor</h1>'+
   '<p>Entra com a chave de acesso da loja. Depois é só tocar numa moto do catálogo pra editar tudo dela: preço, fotos, especificações e demonstrações.</p>'+
   '<form class="vendedor-form" id="form-chave"><div class="campo"><label for="chave-acesso">Chave de acesso</label>'+
-  '<input id="chave-acesso" name="chave" type="password" autocomplete="current-password" placeholder="Digite a chave" required></div>'+
+  '<input id="chave-acesso" name="chave" type="password" autocomplete="current-password" placeholder="Digite a chave" required>'+
+  '<small>A chave fica salva neste navegador: da próxima vez, você entra direto, sem digitar de novo. Pra esquecer a chave salva, toca em “Sair”.</small></div>'+
   '<div class="erro-chave" id="erro-chave" role="alert"></div>'+
   '<button class="btn-primario" type="submit">Entrar</button>'+
   '<span class="demo">(demonstração: nesta prévia as alterações valem nesta sessão — na versão final, a chave é validada e tudo salva no servidor, aparecendo pra todo mundo)</span>'+
@@ -1180,7 +1216,7 @@ function ligarVendedor(){
    var chave=String(new FormData(formChave).get("chave")||"").trim().toUpperCase();
    hashChave(chave).then(function(hash){
     if(hash===CHAVE_VENDEDOR_HASH){
-     chaveAtualTexto=chave;vendedorLogado=true;abaVendedor="clientes";statusPainel="Modo vendedor ligado. Toca numa moto pra editar.";if(location.hash)location.hash="";else fecharPerfil();
+     chaveAtualTexto=chave;vendedorLogado=true;salvarChaveNoNavegador(chave);abaVendedor="clientes";statusPainel="Modo vendedor ligado e chave salva neste navegador. Toca numa moto pra editar.";if(location.hash)location.hash="";else fecharPerfil();
     }else{
      document.getElementById("erro-chave").textContent="Chave incorreta. Confere a chave da loja e tenta de novo.";
     }
@@ -1191,11 +1227,7 @@ function ligarVendedor(){
   return;
  }
  document.getElementById("ver-catalogo").addEventListener("click",function(){location.hash="";});
- document.getElementById("sair-vendedor").addEventListener("click",function(){
-  vendedorLogado=false;chaveAtualTexto="";statusPainel="";statusModelo="";vendoComoCliente=false;
-  atualizarSellerBar();aplicar();
-  if(location.hash)location.hash="";
- });
+ document.getElementById("sair-vendedor").addEventListener("click",sairVendedor);
  document.getElementById("copiar-chave").addEventListener("click",function(){
   function ok(){statusPainel="Chave copiada: "+chaveAtualTexto+". Entrega essa chave ao vendedor.";atualizarSellerBar();renderVendedor();}
   if(navigator.clipboard&&navigator.clipboard.writeText){
@@ -1207,7 +1239,7 @@ function ligarVendedor(){
   for(var i=0;i<6;i++)sufixo+=letras[Math.floor(Math.random()*letras.length)];
   var novaChave="VOWTEX-"+sufixo;
   hashChave(novaChave).then(function(hash){
-   CHAVE_VENDEDOR_HASH=hash;chaveAtualTexto=novaChave;
+   CHAVE_VENDEDOR_HASH=hash;chaveAtualTexto=novaChave;salvarChaveNoNavegador(novaChave);
    statusPainel="Nova chave gerada: "+novaChave+". A chave antiga não entra mais.";
    atualizarSellerBar();renderVendedor();
   });
@@ -1275,7 +1307,7 @@ window.addEventListener("resize",function(){
 document.getElementById("logo-home").addEventListener("click",function(e){
  if(location.hash){e.preventDefault();location.hash="";}
 });
-rota();
+restaurarChaveSalva().then(rota,rota);
 </script>
 </body>
 </html>
